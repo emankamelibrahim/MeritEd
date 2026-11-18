@@ -5,7 +5,7 @@ using MeritEd.API.DTOs.Activities;
 using MeritEd.Core.Entities;
 using MeritEd.Core.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-
+using MeritEd.Core.Enums;
 namespace MeritEd.API.Controllers;
 
 [ApiController]
@@ -43,29 +43,40 @@ public class ActivitiesController : ControllerBase
             StudentEmail = activity.Enrollment?.Student?.Email,
             CorrectAnswers = activity.CorrectAnswers,
             TotalQuestions = activity.TotalQuestions,
+            SubmissionText = activity.SubmissionText,
+            SubmissionLink = activity.SubmissionLink,
         };
     }
 
-[HttpPost("api/items/{contentItemId}/submit")]
-[Authorize(Roles = "Student")]
-public async Task<IActionResult> Submit(Guid contentItemId,
-    [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] SubmitActivityRequest? request)
-{
-    var (success, error, activity) = await _activityService.SubmitAsync(
-        GetCurrentUserId(), contentItemId, request?.Answers);
+    [HttpPost("api/items/{contentItemId}/submit")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> Submit(Guid contentItemId,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] SubmitActivityRequest? request)
+    {
+        var (success, error, activity) = await _activityService.SubmitAsync(
+            GetCurrentUserId(), contentItemId,
+            request?.Answers, request?.SubmissionText, request?.SubmissionLink);
 
-    if (!success)
-        return BadRequest(new { error });
+        if (!success)
+            return BadRequest(new { error });
 
-    return Ok(MapToResponse(activity!));
-}
+        return Ok(MapToResponse(activity!));
+    }
+    [HttpGet("api/courses/{courseId}/my-activities")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> GetMyActivities(Guid courseId)
+    {
+        var activities = await _activityService.GetMyActivitiesAsync(GetCurrentUserId(), courseId);
+        return Ok(activities.Select(MapToResponse));
+    }
 
     [HttpGet("api/courses/{courseId}/activities")]
     [Authorize(Roles = "Instructor")]
-    public async Task<IActionResult> GetCourseActivities(Guid courseId)
+    public async Task<IActionResult> GetCourseActivities(Guid courseId,
+        [FromQuery] ActivityStatus? status)
     {
-        var instructorId = GetCurrentUserId();
-        var activities = await _activityService.GetCourseActivitiesAsync(courseId, instructorId);
+        var activities = await _activityService.GetCourseActivitiesAsync(
+            courseId, GetCurrentUserId(), status);
         return Ok(activities.Select(MapToResponse));
     }
 
@@ -105,5 +116,5 @@ public async Task<IActionResult> Submit(Guid contentItemId,
 
         return Ok(MapToResponse(activity!));
     }
-    
+
 }

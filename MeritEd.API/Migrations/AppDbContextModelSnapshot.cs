@@ -50,6 +50,12 @@ namespace MeritEd.API.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<string>("SubmissionLink")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SubmissionText")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("SubmittedAt")
                         .HasColumnType("timestamp with time zone");
 

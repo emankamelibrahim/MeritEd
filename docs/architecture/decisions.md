@@ -261,3 +261,13 @@ This document records every significant architectural decision made during the d
 **Reasoning:** Competency has to be demonstrated, so a click can't earn XP. The previous API returned correct answers to students. Retakes would allow brute-forcing, and repeated recovery submissions allowed XP farming.
 
 **Tradeoff:** No retakes, no partial credit within a question, and no per-question feedback after submitting, since that lets students share answers. Questions stay JSONB (AD-12), so question-level analytics remain a V2 item.
+
+---
+
+## AD-24: Assignment Submissions Carry Text and a Link
+
+**Decision:** An assignment submission must include text (up to 5000 characters), an http(s) link (up to 2000), or both. Links are validated on the server and rendered only if they pass an http(s) check in the client. File uploads are out of the MVP.
+
+**Reasoning:** The approval queue needs something to review. Links to Drive or GitHub cover most real assignments without storage, virus scanning or access-control work.
+
+**Tradeoff:** Students can link to content the platform doesn't control, and a link can break later. Rejections carry no written feedback yet (V2).

@@ -18,6 +18,7 @@ They sit between requirements and design — they are not features, they are law
 | BR-P9 | Quiz XP is `floor(baseXP × correct ÷ total)`; recovery attempts apply the multiplier in the same calculation. |
 | BR-P10 | A student may have only one non-rejected submission per activity. This supersedes BR-P8. |
 | BR-P11 | Submissions after the due date are rejected unless the activity allows recovery. |
+| BR-P12 | An assignment submission must include text, a link, or both. Links must be http(s). |
 
 ## Badge Rules
 

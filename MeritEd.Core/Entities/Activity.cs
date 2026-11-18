@@ -17,4 +17,6 @@ public class Activity
     public int? CorrectAnswers { get; set; }
     public int? TotalQuestions { get; set; }
     public int[]? SelectedAnswers { get; set; }
+    public string? SubmissionText { get; set; }
+public string? SubmissionLink { get; set; }
 }

@@ -28,7 +28,8 @@ public class ActivityService : IActivityService
     }
 
     public async Task<(bool Success, string Error, Activity? Activity)> SubmitAsync(
-        Guid studentId, Guid contentItemId, IReadOnlyList<int>? answers)
+        Guid studentId, Guid contentItemId, IReadOnlyList<int>? answers,
+        string? submissionText, string? submissionLink)
     {
         var contentItem = await _context.ContentItems
             .Include(c => c.Section)
@@ -97,7 +98,19 @@ public class ActivityService : IActivityService
             total = questions.Count;
             selected = answers.ToArray();
         }
+        string? text = null, link = null;
 
+        if (contentItem is Assignment)
+        {
+            text = string.IsNullOrWhiteSpace(submissionText) ? null : submissionText.Trim();
+            link = string.IsNullOrWhiteSpace(submissionLink) ? null : submissionLink.Trim();
+
+            if (text == null && link == null)
+                return (false, "Add some text or a link to submit this assignment.", null);
+
+            if (link != null && !IsHttpUrl(link))
+                return (false, "The link must be a valid http(s) URL.", null);
+        }
         var activity = new Activity
         {
             Id = Guid.NewGuid(),
@@ -108,7 +121,9 @@ public class ActivityService : IActivityService
             SubmittedAt = DateTime.UtcNow,
             CorrectAnswers = quiz != null ? correct : null,
             TotalQuestions = quiz != null ? total : null,
-            SelectedAnswers = selected
+            SelectedAnswers = selected,
+            SubmissionText = text,
+            SubmissionLink = link,
         };
 
         _context.Activities.Add(activity);
@@ -211,23 +226,36 @@ public class ActivityService : IActivityService
         return (true, string.Empty, activity);
     }
 
+    public async Task<IEnumerable<Activity>> GetMyActivitiesAsync(Guid studentId, Guid courseId)
+    {
+        return await _context.Activities
+            .Include(a => a.ContentItem)
+            .Where(a => a.Enrollment.StudentId == studentId
+                && a.Enrollment.CourseId == courseId
+                && a.Enrollment.Status == EnrollmentStatus.Active)
+            .OrderByDescending(a => a.SubmittedAt)
+            .ToListAsync();
+    }
+
     public async Task<IEnumerable<Activity>> GetCourseActivitiesAsync(
-        Guid courseId, Guid instructorId)
+        Guid courseId, Guid instructorId, ActivityStatus? status = null)
     {
         var course = await _context.Courses
             .FirstOrDefaultAsync(c => c.Id == courseId && c.InstructorId == instructorId);
 
         if (course == null) return Enumerable.Empty<Activity>();
 
-        return await _context.Activities
+        var query = _context.Activities
             .Include(a => a.Enrollment)
                 .ThenInclude(e => e.Student)
             .Include(a => a.ContentItem)
-            .Where(a => a.Enrollment.CourseId == courseId)
-            .OrderByDescending(a => a.SubmittedAt)
-            .ToListAsync();
-    }
+            .Where(a => a.Enrollment.CourseId == courseId);
 
+        if (status.HasValue)
+            query = query.Where(a => a.Status == status.Value);
+
+        return await query.OrderByDescending(a => a.SubmittedAt).ToListAsync();
+    }
     public async Task<IEnumerable<Activity>> GetItemActivitiesAsync(
         Guid contentItemId, Guid instructorId)
     {
@@ -256,7 +284,9 @@ public class ActivityService : IActivityService
 
         await _badgeAwardService.EvaluateAndAwardBadgesAsync(enrollment, isFirstSubmission);
     }
-
+    private static bool IsHttpUrl(string value) =>
+    Uri.TryCreate(value, UriKind.Absolute, out var uri)
+    && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
     private async Task AwardXPAsync(Enrollment enrollment, int amount,
         XPCategory category, Guid sourceId)
     {
@@ -283,4 +313,4 @@ public class ActivityService : IActivityService
         enrollment.IdentityType = _identityService.Calculate(tuples);
         enrollment.UpdatedAt = DateTime.UtcNow;
     }
-}   
+}

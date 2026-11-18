@@ -16,4 +16,6 @@ public class ActivityResponse
     public string? StudentEmail { get; set; }
     public int? CorrectAnswers { get; set; }
     public int? TotalQuestions { get; set; }
+    public string? SubmissionText { get; set; }
+public string? SubmissionLink { get; set; }
 }
