@@ -13,3 +13,10 @@ export function safeUrl(value: string | null): string | null {
     return null
   }
 }
+export function isPastDue(value: string | null): boolean {
+  return value !== null && Date.now() > new Date(value).getTime()
+}
+
+export function formatDateTime(value: string): string {
+  return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+}

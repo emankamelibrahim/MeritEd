@@ -6,6 +6,7 @@ import SectionCard from '../components/SectionCard'
 import StatusChip from '../components/StatusChip'
 import { getErrorMessages } from '../utils/errors'
 import { formatDate } from '../utils/format'
+import ProgressCard from '../components/ProgressCard'
 
 export default function CourseDetailPage() {
   const { id = '' } = useParams()
@@ -92,7 +93,7 @@ export default function CourseDetailPage() {
           </div>
         )}
       </div>
-
+{isStudent && course.isEnrolled && <ProgressCard courseId={course.id} />}
       <h2 className="mt-8 font-heading text-xl font-bold text-navy">Syllabus</h2>
       <div className="mt-4 space-y-4">
         {sectionsQuery.isLoading && <p className="text-muted">Loading sections…</p>}
@@ -101,12 +102,14 @@ export default function CourseDetailPage() {
           <p className="text-muted">No content has been published yet.</p>
         )}
         {sectionsQuery.data?.map((section) => (
-          <SectionCard
-            key={section.id}
-            section={section}
-            canViewContent={canViewContent}
-            lockedMessage={lockedMessage}
-          />
+<SectionCard
+  key={section.id}
+  section={section}
+  courseId={course.id}
+  canViewContent={canViewContent}
+  submittable={isStudent && course.isEnrolled}
+  lockedMessage={lockedMessage}
+/>
         ))}
       </div>
     </>

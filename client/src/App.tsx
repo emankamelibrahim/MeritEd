@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage'
 import ManageCoursePage from './pages/ManageCoursePage'
 import MyCoursesPage from './pages/MyCoursesPage'
 import RegisterPage from './pages/RegisterPage'
+import SubmissionsPage from './pages/SubmissionsPage'
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="/instructor" element={<DashboardPlaceholder />} />
             <Route path="/instructor/courses/new" element={<CreateCoursePage />} />
             <Route path="/instructor/courses/:id/manage" element={<ManageCoursePage />} />
+            <Route path="/instructor/courses/:id/submissions" element={<SubmissionsPage />} />
           </Route>
           <Route element={<ProtectedRoute allow={['Admin']} />}>
             <Route path="/admin" element={<AdminPage />} />

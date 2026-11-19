@@ -5,9 +5,10 @@ import { formatDate, safeUrl } from '../utils/format'
 interface Props {
   item: ContentItem
   actions?: ReactNode
+  footer?: ReactNode
 }
 
-export default function ContentItemRow({ item, actions }: Props) {
+export default function ContentItemRow({ item, actions, footer }: Props) {
   const graded = item.type === 'Assignment' || item.type === 'Quiz'
   const url =
     item.type === 'Link' ? safeUrl(item.externalUrl)
@@ -51,6 +52,7 @@ export default function ContentItemRow({ item, actions }: Props) {
           <p className="mt-2 whitespace-pre-wrap text-sm text-ink">{item.body}</p>
         </details>
       )}
+      {footer && <div className="mt-3">{footer}</div>}
     </li>
   )
 }

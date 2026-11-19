@@ -51,6 +51,9 @@ export default function ManageCoursePage() {
         </div>
         <div className="flex gap-2">
           <Link to={`/courses/${id}`} className={smallButton}>Open course page</Link>
+          <Link to={`/instructor/courses/${id}/submissions`} className={smallButton}>
+  Review submissions
+</Link>
           {course.status !== 'Archived' && (
             <button onClick={handleArchive} disabled={archive.isPending}
               className={`${smallButton} text-danger`}>
