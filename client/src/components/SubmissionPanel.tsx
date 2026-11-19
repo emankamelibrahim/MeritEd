@@ -4,6 +4,7 @@ import type { Activity } from '../types/activity'
 import type { ContentItem } from '../types/course'
 import { getErrorMessages } from '../utils/errors'
 import { isPastDue, safeUrl } from '../utils/format'
+import ActivityResult from './ActivityResult'
 import ErrorBox from './ErrorBox'
 import FormField from './FormField'
 import { inputClass, primaryButton } from './styles'
@@ -46,15 +47,15 @@ function QuizForm({ item }: { item: ContentItem }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       {questions.map((q, qi) => (
         <fieldset key={qi}>
-          <legend className="text-sm font-medium text-ink">
+          <legend className="font-medium text-ink">
             {qi + 1}. {q.question}
           </legend>
-          <div className="mt-1 space-y-1">
+          <div className="mt-2 space-y-1.5">
             {q.options.map((option, oi) => (
-              <label key={oi} className="flex items-center gap-2 text-sm text-ink">
+              <label key={oi} className="flex items-center gap-2 text-ink">
                 <input
                   type="radio"
                   name={`q-${item.id}-${qi}`}
@@ -71,6 +72,9 @@ function QuizForm({ item }: { item: ContentItem }) {
       <button type="submit" disabled={!complete || submit.isPending} className={primaryButton}>
         {submit.isPending ? 'Submitting…' : 'Submit answers'}
       </button>
+      {!complete && (
+        <p className="text-xs text-muted">Answer every question to submit.</p>
+      )}
     </form>
   )
 }
@@ -103,7 +107,7 @@ function AssignmentForm({ item }: { item: ContentItem }) {
     <form onSubmit={handleSubmit} className="space-y-3">
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-ink">Your answer</span>
-        <textarea rows={5} maxLength={5000} className={inputClass} value={text}
+        <textarea rows={8} maxLength={5000} className={inputClass} value={text}
           onChange={(e) => setText(e.target.value)} />
       </label>
       <FormField label="Link (optional)" type="url" placeholder="https://" value={link}
@@ -116,42 +120,15 @@ function AssignmentForm({ item }: { item: ContentItem }) {
   )
 }
 
-function Result({ activity }: { activity: Activity }) {
-  const recovery = activity.isRecovery && (
-    <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-medium text-navy">
-      Recovery
-    </span>
-  )
-
-  if (activity.status === 'Submitted') {
-    return (
-      <p className="text-sm text-muted">
-        Submitted · waiting for review{recovery}
-      </p>
-    )
-  }
-
-  const score = activity.totalQuestions
-    ? `Score ${activity.correctAnswers}/${activity.totalQuestions} · `
-    : ''
-
-  return (
-    <p className="text-sm font-medium text-emerald-700">
-      Approved · {score}+{activity.xpAwarded ?? 0} XP{recovery}
-    </p>
-  )
-}
-
 interface Props {
   item: ContentItem
   latest?: Activity
 }
 
 export default function SubmissionPanel({ item, latest }: Props) {
-  const isQuiz = item.type === 'Quiz'
   const pastDue = isPastDue(item.dueDate)
 
-  if (latest && latest.status !== 'Rejected') return <Result activity={latest} />
+  if (latest && latest.status !== 'Rejected') return <ActivityResult activity={latest} />
 
   if (pastDue && !item.allowsRecovery) {
     return <p className="text-sm text-muted">The deadline has passed.</p>
@@ -160,21 +137,16 @@ export default function SubmissionPanel({ item, latest }: Props) {
   return (
     <div>
       {latest?.status === 'Rejected' && (
-        <p className="mb-2 text-sm text-danger">
+        <p className="mb-3 text-sm text-danger">
           Your last submission was rejected. You can submit again.
         </p>
       )}
       {pastDue && (
-        <p className="mb-2 text-sm text-amber-700">
+        <p className="mb-3 text-sm text-amber-700">
           This is past the deadline. Late work counts as recovery and earns reduced XP.
         </p>
       )}
-      <details>
-        <summary className="cursor-pointer text-sm font-medium text-navy">
-          {isQuiz ? 'Take quiz' : 'Submit work'}
-        </summary>
-        <div className="mt-3">{isQuiz ? <QuizForm item={item} /> : <AssignmentForm item={item} />}</div>
-      </details>
+      {item.type === 'Quiz' ? <QuizForm item={item} /> : <AssignmentForm item={item} />}
     </div>
   )
 }

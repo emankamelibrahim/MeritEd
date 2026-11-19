@@ -8,6 +8,7 @@ export const courseKeys = {
   detail: (id: string) => [...courseKeys.all, 'detail', id] as const,
   sections: (id: string) => [...courseKeys.all, 'sections', id] as const,
   items: (sectionId: string) => [...courseKeys.all, 'items', sectionId] as const,
+  item: (id: string) => [...courseKeys.all, 'item', id] as const,
 }
 
 export const useBrowseCourses = () =>
@@ -21,6 +22,8 @@ export const useCourse = (id: string) =>
 
 export const useSections = (courseId: string) =>
   useQuery({ queryKey: courseKeys.sections(courseId), queryFn: () => coursesApi.sections(courseId) })
+export const useItem = (itemId: string) =>
+  useQuery({ queryKey: courseKeys.item(itemId), queryFn: () => coursesApi.item(itemId) })
 
 export const useSectionItems = (sectionId: string, enabled: boolean) =>
   useQuery({

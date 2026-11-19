@@ -43,6 +43,7 @@ export interface ContentItem {
   baseXP: number | null
   allowsRecovery: boolean | null
   questions: string | null
+  courseId: string | null
 }
 export interface CreateCoursePayload {
   title: string

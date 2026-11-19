@@ -72,6 +72,8 @@
 | PUT | `/api/courses/{courseId}/sections/{id}` | Update a section | Instructor (owner) |
 | DELETE | `/api/courses/{courseId}/sections/{id}` | Delete a section | Instructor (owner) |
 | PUT | `/api/courses/{courseId}/sections/reorder` | Reorder sections | Instructor (owner) |
+| GET | `/api/courses/{courseId}/my-activities` | List the student's own submissions in a course | Student |
+| GET | `/api/courses/{courseId}/activities?status=Submitted` | List submissions, optionally filtered by status | Instructor (owner) |
 
 ---
 
@@ -85,7 +87,8 @@
 | PUT | `/api/sections/{sectionId}/items/{id}` | Update a content item | Instructor (owner) |
 | DELETE | `/api/sections/{sectionId}/items/{id}` | Delete a content item | Instructor (owner) |
 | PUT | `/api/sections/{sectionId}/items/reorder` | Reorder content items | Instructor (owner) |
-
+| GET | `/api/items/{id}` | Get a single content item with its course ID | Owner, or enrolled student (published items only) |
+| POST | `/api/items/{itemId}/submit` | Submit a quiz (`answers`) or an assignment (`submissionText` and/or `submissionLink`) | Student |
 ---
 
 ### Enrollments

@@ -271,3 +271,13 @@ This document records every significant architectural decision made during the d
 **Reasoning:** The approval queue needs something to review. Links to Drive or GitHub cover most real assignments without storage, virus scanning or access-control work.
 
 **Tradeoff:** Students can link to content the platform doesn't control, and a link can break later. Rejections carry no written feedback yet (V2).
+
+---
+
+## AD-25: Submissions Have Their Own Page
+
+**Decision:** Taking a quiz or submitting an assignment happens on `/items/:itemId`, not inside the course page. The course page shows each item's status and a button. A new `GET /api/items/{id}` returns one item with the same access rules as the list endpoints (404 with no access, 403 for non-enrolled users, drafts hidden from students).
+
+**Reasoning:** A long quiz form inside the syllabus competes with everything else on the page. A separate page gives students a focused view, a shareable URL and a working back button, and it lets the submitted work be shown after submitting.
+
+**Tradeoff:** One more route and request. Quizzes can't be edited after creation, because an item update endpoint doesn't exist yet. Instructors delete and recreate.

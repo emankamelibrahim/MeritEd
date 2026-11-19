@@ -42,4 +42,5 @@ export const coursesApi = {
     api.delete(`/api/sections/${sectionId}/items/${itemId}`),
   reorderItems: (sectionId: string, orderedIds: string[]) =>
     api.put(`/api/sections/${sectionId}/items/reorder`, { orderedIds }),
+  item: (itemId: string) => api.get<ContentItem>(`/api/items/${itemId}`).then((r) => r.data),
 }

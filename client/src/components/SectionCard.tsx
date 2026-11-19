@@ -6,7 +6,7 @@ import type { Section } from '../types/course'
 import { getErrorMessages } from '../utils/errors'
 import ContentItemRow from './ContentItemRow'
 import ErrorBox from './ErrorBox'
-import SubmissionPanel from './SubmissionPanel'
+import ActivitySummary from './ActivitySummary'
 
 interface Props {
   section: Section
@@ -64,7 +64,7 @@ export default function SectionCard({
               item={item}
               footer={
                 submittable && (item.type === 'Assignment' || item.type === 'Quiz') ? (
-                  <SubmissionPanel item={item} latest={latestByItem.get(item.id)} />
+<ActivitySummary item={item} latest={latestByItem.get(item.id)} />
                 ) : undefined
               }
             />

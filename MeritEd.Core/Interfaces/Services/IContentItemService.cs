@@ -17,5 +17,7 @@ public interface IContentItemService
     Task<bool> DeleteContentItemAsync(Guid itemId, Guid instructorId);
 
     Task<bool> ReorderContentItemsAsync(Guid sectionId, Guid instructorId, List<Guid> orderedIds);
+
+    Task<ContentItem?> GetContentItemAsync(Guid itemId);
     
 }

@@ -3,8 +3,10 @@ import { useItemMutations } from '../api/courseMutations'
 import type { ContentItemType, CreateItemPayload } from '../types/course'
 import { getErrorMessages } from '../utils/errors'
 import { safeUrl } from '../utils/format'
+import { newQuestion, serializeQuiz, validateQuiz, type DraftQuestion } from '../utils/quiz'
 import ErrorBox from './ErrorBox'
 import FormField from './FormField'
+import QuizBuilder from './QuizBuilder'
 import { inputClass, primaryButton, smallButton } from './styles'
 
 const TYPES: ContentItemType[] = ['Lecture', 'File', 'Link', 'Assignment', 'Quiz']
@@ -24,7 +26,7 @@ export default function AddItemForm({ sectionId, onClose }: Props) {
   const [dueDate, setDueDate] = useState('')
   const [baseXP, setBaseXP] = useState('100')
   const [allowsRecovery, setAllowsRecovery] = useState(true)
-  const [questions, setQuestions] = useState('')
+  const [questions, setQuestions] = useState<DraftQuestion[]>(() => [newQuestion()])
   const [localErrors, setLocalErrors] = useState<string[]>([])
 
   const graded = type === 'Assignment' || type === 'Quiz'
@@ -54,13 +56,10 @@ export default function AddItemForm({ sectionId, onClose }: Props) {
       if (dueDate) payload.dueDate = new Date(dueDate).toISOString()
     }
 
-    if (type === 'Quiz' && questions.trim()) {
-      try {
-        JSON.parse(questions)
-        payload.questions = questions
-      } catch {
-        errors.push('Questions must be valid JSON.')
-      }
+    if (type === 'Quiz') {
+      const quizErrors = validateQuiz(questions)
+      errors.push(...quizErrors)
+      if (quizErrors.length === 0) payload.questions = serializeQuiz(questions)
     }
 
     setLocalErrors(errors)
@@ -122,12 +121,10 @@ export default function AddItemForm({ sectionId, onClose }: Props) {
       )}
 
       {type === 'Quiz' && (
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium text-ink">Questions (JSON, optional)</span>
-          <textarea rows={4} className={`${inputClass} font-mono text-xs`} value={questions}
-            placeholder='[{"question":"What is a variable?","options":["A","B"],"answer":0}]'
-            onChange={(e) => setQuestions(e.target.value)} />
-        </label>
+        <div>
+          <span className="mb-2 block text-sm font-medium text-ink">Questions</span>
+          <QuizBuilder questions={questions} onChange={setQuestions} />
+        </div>
       )}
 
       {allErrors.length > 0 && <ErrorBox messages={allErrors} />}

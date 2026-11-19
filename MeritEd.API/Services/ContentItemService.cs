@@ -153,6 +153,12 @@ public async Task<IEnumerable<ContentItem>> GetContentItemsBySectionAsync(
         await _context.SaveChangesAsync();
         return true;
     }
+    public async Task<ContentItem?> GetContentItemAsync(Guid itemId)
+{
+    return await _context.ContentItems
+        .Include(c => c.Section)
+        .FirstOrDefaultAsync(c => c.Id == itemId);
+}
     private JsonDocument? ParseQuestions(string? questions)
 {
     if (string.IsNullOrWhiteSpace(questions)) return null;

@@ -180,4 +180,26 @@ public class ContentItemsController : ControllerBase
 
         return Ok(new { message = "Content items reordered successfully." });
     }
+    [HttpGet("/api/items/{itemId:guid}")]
+public async Task<IActionResult> GetContentItem(Guid itemId)
+{
+    var item = await _contentItemService.GetContentItemAsync(itemId);
+    if (item == null) return NotFound();
+
+    var courseId = item.Section.CourseId;
+    var access = await _accessService.GetAccessAsync(courseId, GetCurrentUserId());
+
+    if (access == CourseAccess.None) return NotFound();
+
+    if (access == CourseAccess.Preview)
+        return StatusCode(403, new { error = "Enroll in this course to view its content." });
+
+    var isOwner = access == CourseAccess.Owner;
+    if (!isOwner && (!item.IsPublished || !item.Section.IsPublished))
+        return NotFound();
+
+    var response = MapToResponse(item, includeAnswers: isOwner);
+    response.CourseId = courseId;
+    return Ok(response);
+}
 }

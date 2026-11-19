@@ -6,6 +6,7 @@ public class ContentItemResponse
 {
     public Guid Id { get; set; }
     public Guid SectionId { get; set; }
+    public Guid? CourseId { get; set; }
     public string Type { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public int OrderIndex { get; set; }
