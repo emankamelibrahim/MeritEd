@@ -97,13 +97,13 @@ Represents the relationship between a Student and a Course. Not a simple join â€
 ### Activity
 Represents a student's submission against an Assignment or Quiz. This is the XP-earning event record.
 
-**Owns:** submission date, is recovery flag, XP awarded, status (submitted, approved, rejected), graded date.
+**Owns:** submission date, is recovery flag, XP awarded, status (submitted, approved, rejected), graded date. Quiz submissions also store correct answers, total questions and the selected option indexes. Assignment submissions store text and/or a link.
 
 **Relationships:**
 - An Activity belongs to one Enrollment
 - An Activity belongs to one ContentItem (Assignment or Quiz)
 
-**Notes:** ContentItem is the definition of what the activity is. Activity is the record of what the student did. One ContentItem can have many Activities across different students.
+**Notes:** A student may have only one non-rejected Activity per ContentItem (filtered unique index, AD-23). Quiz activities are graded and approved on submission. Assignment activities wait for instructor review (AD-24).
 
 ---
 
@@ -168,15 +168,16 @@ A question or topic posted within a Course discussion board.
 ---
 
 ### DiscussionReply
-A response to a DiscussionThread.
+A response to a DiscussionThread, optionally nested one level under another reply.
 
-**Owns:** body, created date, is accepted answer flag.
+**Owns:** body, created date, accepted-answer flag, instructor-verified flag, optional parent reply.
 
 **Relationships:**
 - A DiscussionReply belongs to one DiscussionThread
 - A DiscussionReply belongs to one author (User)
+- A DiscussionReply may belong to one parent DiscussionReply (top-level replies only)
 
-**Notes:** Only one reply per thread can be marked as accepted answer. Only the thread author can mark it.
+**Notes:** Only the thread author can mark a top-level reply as accepted. Only the course instructor can toggle instructor-verified. The two flags are independent (AD-16).
 
 ---
 
